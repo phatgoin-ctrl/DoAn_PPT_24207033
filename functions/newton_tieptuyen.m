@@ -1,0 +1,64 @@
+function [root, iter] = newton_tieptuyen(fx, a, b, es)
+    if ischar(fx) || isstring(fx)
+        fx = taoHam(fx);
+    end
+    if a >= b
+        error('Khoang [a, b] khong hop le, can a < b');
+    end
+    if es <= 0
+        error('Sai so es phai lon hon 0');
+    end
+
+    h = 1e-6;
+    maxIter = 1000;
+
+    fa = fx(a);
+    fb = fx(b);
+    if fa == 0
+        root = a;
+        iter = 0;
+        return;
+    end
+    if fb == 0
+        root = b;
+        iter = 0;
+        return;
+    end
+
+    % Chon x0 thoa dieu kien Fourier f(x0)*f''(x0) > 0 bang sai phan trung tam
+    d2fa = (fx(a + h) - 2 * fa + fx(a - h)) / (h^2);
+    d2fb = (fx(b + h) - 2 * fb + fx(b - h)) / (h^2);
+
+    if isfinite(fa * d2fa) && isreal(fa * d2fa) && (fa * d2fa > 0)
+        x_old = a;
+    elseif isfinite(fb * d2fb) && isreal(fb * d2fb) && (fb * d2fb > 0)
+        x_old = b;
+    else
+        x_old = (a + b) / 2;
+    end
+
+    for iter = 1:maxIter
+        f_val = fx(x_old);
+        df = (fx(x_old + h) - fx(x_old - h)) / (2 * h);
+
+        if ~isfinite(f_val) || ~isfinite(df) || ~isreal(f_val) || ~isreal(df)
+            error('Gia tri ham hoac dao ham khong xac dinh');
+        end
+        if abs(df) < 1e-12
+            error('Dao ham gan bang 0, khong the tiep tuc');
+        end
+
+        x_new = x_old - f_val / df;
+        if ~isfinite(x_new) || ~isreal(x_new)
+            error('Phuong phap Newton phan ky');
+        end
+
+        if abs(x_new - x_old) < es
+            root = x_new;
+            return;
+        end
+        x_old = x_new;
+    end
+
+    error('Phuong phap Newton phan ky, vuot qua so lan lap toi da');
+end
