@@ -454,7 +454,7 @@ classdef App_PPT < matlab.apps.AppBase
                 end
                 xlabel(ax, 'x');
                 ylabel(ax, 'y');
-                title(ax, ['Đồ thị hồi quy: ' pp]);
+                title(ax, ['Đồ thị hồi quy: ' pp], 'Interpreter', 'none');
                 grid(ax, 'on');
                 hold(ax, 'off');
             catch ME
@@ -696,47 +696,47 @@ classdef App_PPT < matlab.apps.AppBase
                     yk = yk(:).';
 
                     if strcmp(pp, 'Hình thang')
-                        fill(ax, [xk(1), xk, xk(end)], [0, yk, 0], [0.20 0.55 0.88], ...
+                        hArea = fill(ax, [xk(1), xk, xk(end)], [0, yk, 0], [0.20 0.55 0.88], ...
                             'FaceAlpha', 0.25, 'EdgeColor', [0.16 0.45 0.78]);
                         if length(xk) <= 50
                             for k = 1:length(xk)
-                                plot(ax, [xk(k), xk(k)], [0, yk(k)], '--', ...
-                                    'Color', [0.45 0.50 0.58], 'HandleVisibility', 'off');
+                                plot(ax, [xk(k), xk(k)], [0, yk(k)], '--', 'Color', [0.45 0.50 0.58]);
                             end
                         end
-                        plot(ax, xx, yy, '-', 'Color', [0.10 0.35 0.72], 'LineWidth', 1.6);
-                        plot(ax, xk, yk, 'ro--', 'MarkerSize', 5, ...
+                        plot(ax, [a, b], [0, 0], '-', 'Color', [0.3 0.3 0.3]);
+                        hFunc = plot(ax, xx, yy, '-', 'Color', [0.10 0.35 0.72], 'LineWidth', 1.6);
+                        hPts = plot(ax, xk, yk, 'ro--', 'MarkerSize', 5, ...
                             'MarkerFaceColor', [0.85 0.2 0.2], 'LineWidth', 1.0);
-                        legend(ax, {'Vùng hình thang', 'Hàm f(x)', 'Nút chia'}, 'Location', 'best');
+                        legend(ax, [hArea, hFunc, hPts], {'Vùng hình thang', 'Hàm f(x)', 'Nút chia'}, ...
+                            'Location', 'best');
                     else
-                        fill(ax, [xx(1), xx, xx(end)], [0, yy, 0], [0.20 0.55 0.88], ...
+                        hArea = fill(ax, [xx(1), xx, xx(end)], [0, yy, 0], [0.20 0.55 0.88], ...
                             'FaceAlpha', 0.25, 'EdgeColor', 'none');
                         if length(xk) <= 50
                             for k = 1:length(xk)
-                                plot(ax, [xk(k), xk(k)], [0, yk(k)], '--', ...
-                                    'Color', [0.45 0.50 0.58], 'HandleVisibility', 'off');
+                                plot(ax, [xk(k), xk(k)], [0, yk(k)], '--', 'Color', [0.45 0.50 0.58]);
                             end
                         end
-                        plot(ax, xx, yy, '-', 'Color', [0.10 0.35 0.72], 'LineWidth', 1.6);
-                        plot(ax, xk, yk, 'ro', 'MarkerSize', 5, 'MarkerFaceColor', [0.85 0.2 0.2]);
-                        legend(ax, {'Vùng tích phân', 'Hàm f(x)', 'Nút chia'}, 'Location', 'best');
+                        plot(ax, [a, b], [0, 0], '-', 'Color', [0.3 0.3 0.3]);
+                        hFunc = plot(ax, xx, yy, '-', 'Color', [0.10 0.35 0.72], 'LineWidth', 1.6);
+                        hPts = plot(ax, xk, yk, 'ro', 'MarkerSize', 5, 'MarkerFaceColor', [0.85 0.2 0.2]);
+                        legend(ax, [hArea, hFunc, hPts], {'Vùng tích phân', 'Hàm f(x)', 'Nút chia'}, ...
+                            'Location', 'best');
                     end
-                    plot(ax, [a, b], [0, 0], '-', 'Color', [0.3 0.3 0.3], 'HandleVisibility', 'off');
                 else
                     xk = x_data(:).';
                     yk = y_data(:).';
-                    fill(ax, [xk(1), xk, xk(end)], [0, yk, 0], [0.20 0.55 0.88], ...
+                    hArea = fill(ax, [xk(1), xk, xk(end)], [0, yk, 0], [0.20 0.55 0.88], ...
                         'FaceAlpha', 0.25, 'EdgeColor', 'none');
                     if length(xk) <= 50
                         for k = 1:length(xk)
-                            plot(ax, [xk(k), xk(k)], [0, yk(k)], '--', ...
-                                'Color', [0.45 0.50 0.58], 'HandleVisibility', 'off');
+                            plot(ax, [xk(k), xk(k)], [0, yk(k)], '--', 'Color', [0.45 0.50 0.58]);
                         end
                     end
-                    plot(ax, xk, yk, '-o', 'Color', [0.10 0.35 0.72], 'LineWidth', 1.5, ...
+                    plot(ax, [xk(1), xk(end)], [0, 0], '-', 'Color', [0.3 0.3 0.3]);
+                    hPts = plot(ax, xk, yk, '-o', 'Color', [0.10 0.35 0.72], 'LineWidth', 1.5, ...
                         'MarkerSize', 6, 'MarkerFaceColor', [0.85 0.2 0.2]);
-                    plot(ax, [xk(1), xk(end)], [0, 0], '-', 'Color', [0.3 0.3 0.3], 'HandleVisibility', 'off');
-                    legend(ax, {'Vùng diện tích', 'Dữ liệu (x, y)'}, 'Location', 'best');
+                    legend(ax, [hArea, hPts], {'Vùng diện tích', 'Dữ liệu (x, y)'}, 'Location', 'best');
                 end
 
                 xlabel(ax, 'x');
