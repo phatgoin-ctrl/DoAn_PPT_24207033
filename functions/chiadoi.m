@@ -1,4 +1,4 @@
-function [root, iter] = chiadoi(fx, a, b, es)
+function [root, iter, history] = chiadoi(fx, a, b, es)
     if ischar(fx) || isstring(fx)
         fx = taoHam(fx);
     end
@@ -20,11 +20,13 @@ function [root, iter] = chiadoi(fx, a, b, es)
     if fa == 0
         root = a;
         iter = 0;
+        history = [];
         return;
     end
     if fb == 0
         root = b;
         iter = 0;
+        history = [];
         return;
     end
 
@@ -32,16 +34,22 @@ function [root, iter] = chiadoi(fx, a, b, es)
     if abs(b - a) <= es
         root = (a + b) / 2;
         iter = 0;
+        history = [];
         return;
     end
 
+    history = zeros(maxIter, 6);
     for iter = 1:maxIter
+        a_cur = a;
+        b_cur = b;
         c = (a + b) / 2;
         fc = fx(c);
         if ~isfinite(fc) || ~isreal(fc)
             error('Gia tri ham khong xac dinh trong qua trinh lap');
         end
         if fc == 0
+            history(iter, :) = [iter, a_cur, b_cur, c, fc, 0];
+            history = history(1:iter, :);
             root = c;
             return;
         end
@@ -53,7 +61,10 @@ function [root, iter] = chiadoi(fx, a, b, es)
             fa = fc;
         end
 
+        history(iter, :) = [iter, a_cur, b_cur, c, fc, abs(b - a)];
+
         if abs(b - a) <= es
+            history = history(1:iter, :);
             root = (a + b) / 2;
             return;
         end

@@ -1,4 +1,4 @@
-function [root, iter] = lapdon(gx, a, b, es)
+function [root, iter, history] = lapdon(gx, a, b, es)
     if ischar(gx) || isstring(gx)
         gx = taoHam(gx);
     end
@@ -11,13 +11,17 @@ function [root, iter] = lapdon(gx, a, b, es)
 
     maxIter = 1000;
     x_old = (a + b) / 2;
+    history = zeros(maxIter, 4);
 
     for iter = 1:maxIter
         x_new = gx(x_old);
         if ~isfinite(x_new) || ~isreal(x_new)
             error('Ham lap phan ky hoac khong xac dinh');
         end
-        if abs(x_new - x_old) < es
+        err = abs(x_new - x_old);
+        history(iter, :) = [iter, x_old, x_new, err];
+        if err < es
+            history = history(1:iter, :);
             root = x_new;
             return;
         end

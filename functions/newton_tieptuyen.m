@@ -1,4 +1,4 @@
-function [root, iter] = newton_tieptuyen(fx, a, b, es)
+function [root, iter, history] = newton_tieptuyen(fx, a, b, es)
     if ischar(fx) || isstring(fx)
         fx = taoHam(fx);
     end
@@ -21,11 +21,13 @@ function [root, iter] = newton_tieptuyen(fx, a, b, es)
     if fa == 0
         root = a;
         iter = 0;
+        history = [];
         return;
     end
     if fb == 0
         root = b;
         iter = 0;
+        history = [];
         return;
     end
 
@@ -41,6 +43,7 @@ function [root, iter] = newton_tieptuyen(fx, a, b, es)
         x_old = (a + b) / 2;
     end
 
+    history = zeros(maxIter, 6);
     for iter = 1:maxIter
         f_val = fx(x_old);
         df = (fx(x_old + h) - fx(x_old - h)) / (2 * h);
@@ -57,7 +60,11 @@ function [root, iter] = newton_tieptuyen(fx, a, b, es)
             error('Phuong phap Newton phan ky');
         end
 
-        if abs(x_new - x_old) < es
+        err = abs(x_new - x_old);
+        history(iter, :) = [iter, x_old, f_val, df, x_new, err];
+
+        if err < es
+            history = history(1:iter, :);
             root = x_new;
             return;
         end
