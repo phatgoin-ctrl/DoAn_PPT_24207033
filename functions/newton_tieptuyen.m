@@ -2,18 +2,22 @@ function [root, iter] = newton_tieptuyen(fx, a, b, es)
     if ischar(fx) || isstring(fx)
         fx = taoHam(fx);
     end
-    if a >= b
+    if ~isscalar(a) || ~isscalar(b) || ~isfinite(a) || ~isfinite(b) || ~isreal(a) || ~isreal(b) || a >= b
         error('Khoang [a, b] khong hop le, can a < b');
     end
-    if es <= 0
+    if ~isscalar(es) || ~isfinite(es) || ~isreal(es) || es <= 0
         error('Sai so es phai lon hon 0');
     end
 
     h = 1e-6;
+    h2 = 1e-4;
     maxIter = 1000;
 
     fa = fx(a);
     fb = fx(b);
+    if ~isfinite(fa) || ~isfinite(fb) || ~isreal(fa) || ~isreal(fb)
+        error('Gia tri ham tai dau mut khong xac dinh');
+    end
     if fa == 0
         root = a;
         iter = 0;
@@ -26,8 +30,8 @@ function [root, iter] = newton_tieptuyen(fx, a, b, es)
     end
 
     % Chon x0 thoa dieu kien Fourier f(x0)*f''(x0) > 0 bang sai phan trung tam
-    d2fa = (fx(a + h) - 2 * fa + fx(a - h)) / (h^2);
-    d2fb = (fx(b + h) - 2 * fb + fx(b - h)) / (h^2);
+    d2fa = (fx(a + h2) - 2 * fa + fx(a - h2)) / (h2^2);
+    d2fb = (fx(b + h2) - 2 * fb + fx(b - h2)) / (h2^2);
 
     if isfinite(fa * d2fa) && isreal(fa * d2fa) && (fa * d2fa > 0)
         x_old = a;

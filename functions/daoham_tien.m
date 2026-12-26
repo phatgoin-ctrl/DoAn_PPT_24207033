@@ -5,11 +5,18 @@ function dy = daoham_tien(mode, x_data, y_data, fx, x0, h, order)
     mode = lower(strtrim(char(mode)));
     order = strtrim(char(order));
 
+    if ~isscalar(x0) || ~isfinite(x0) || ~isreal(x0)
+        error('Gia tri x0 khong hop le');
+    end
+
     if strcmp(mode, 'data')
         x_data = x_data(:);
         y_data = y_data(:);
         if length(x_data) ~= length(y_data) || length(x_data) < 2
             error('Du lieu x_data va y_data khong hop le');
+        end
+        if any(~isfinite(x_data)) || any(~isfinite(y_data)) || ~isreal(x_data) || ~isreal(y_data)
+            error('Du lieu x_data va y_data phai la so thuc huu han');
         end
 
         dx = diff(x_data);
@@ -42,18 +49,30 @@ function dy = daoham_tien(mode, x_data, y_data, fx, x0, h, order)
         if ischar(fx) || isstring(fx)
             fx = taoHam(fx);
         end
-        if isempty(h) || h <= 0
+        if isempty(h) || ~isscalar(h) || ~isfinite(h) || ~isreal(h) || h <= 0
             error('Buoc h phai lon hon 0');
         end
 
         if strcmpi(order, 'Oh')
-            dy = (fx(x0 + h) - fx(x0)) / h;
+            vals = [fx(x0), fx(x0 + h)];
+            if any(~isfinite(vals)) || ~isreal(vals)
+                error('Gia tri ham khong xac dinh');
+            end
+            dy = (vals(2) - vals(1)) / h;
         elseif strcmpi(order, 'Oh2')
-            dy = (-fx(x0 + 2 * h) + 4 * fx(x0 + h) - 3 * fx(x0)) / (2 * h);
+            vals = [fx(x0), fx(x0 + h), fx(x0 + 2 * h)];
+            if any(~isfinite(vals)) || ~isreal(vals)
+                error('Gia tri ham khong xac dinh');
+            end
+            dy = (-vals(3) + 4 * vals(2) - 3 * vals(1)) / (2 * h);
         else
             error('Bac sai so phai la Oh hoac Oh2');
         end
     else
         error('Che do mode phai la data hoac func');
+    end
+
+    if ~isfinite(dy) || ~isreal(dy)
+        error('Ket qua dao ham khong xac dinh');
     end
 end

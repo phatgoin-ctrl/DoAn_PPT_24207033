@@ -14,7 +14,8 @@ function f = taoHam(exprStr)
         error('Bieu thuc ham khong duoc rong');
     end
 
-    % Chuan hoa toan tu vector hoa, tranh lap dau cham khi chuoi da co .^ .* ./
+    % Chuyen ln(...) thanh log(...) va vector hoa toan tu
+    s = regexprep(s, '\<ln(?=\s*\()', 'log');
     s = strrep(s, '.^', '^');
     s = strrep(s, '.*', '*');
     s = strrep(s, './', '/');

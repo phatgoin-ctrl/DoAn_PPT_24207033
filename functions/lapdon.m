@@ -2,10 +2,10 @@ function [root, iter] = lapdon(gx, a, b, es)
     if ischar(gx) || isstring(gx)
         gx = taoHam(gx);
     end
-    if a >= b
+    if ~isscalar(a) || ~isscalar(b) || ~isfinite(a) || ~isfinite(b) || ~isreal(a) || ~isreal(b) || a >= b
         error('Khoang [a, b] khong hop le, can a < b');
     end
-    if es <= 0
+    if ~isscalar(es) || ~isfinite(es) || ~isreal(es) || es <= 0
         error('Sai so es phai lon hon 0');
     end
 

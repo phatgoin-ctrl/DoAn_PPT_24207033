@@ -74,13 +74,22 @@ dy_lui_d  = daoham_lui('data', x_dh, y_dh, [], 0.5, [], 'Oh2');
 dy_tt_f   = daoham_trungtam('func', [], [], f_dh, 0.5, 0.25, 'Oh2');
 dy_tt_d   = daoham_trungtam('data', x_dh, y_dh, [], 0.5, [], 'Oh2');
 
-fprintf('9. Dao ham tai x0 = 0.5, h = 0.25, O(h^2):\n');
-fprintf('   Tien (func / data):      %.4f / %.4f\n', dy_tien_f, dy_tien_d);
-fprintf('   Lui (func / data):       %.4f / %.4f\n', dy_lui_f, dy_lui_d);
-fprintf('   Trung tam (func / data): %.4f / %.4f\n\n', dy_tt_f, dy_tt_d);
-assert(abs(dy_tien_f - (-0.859375)) < 1e-6 && abs(dy_tien_d - (-0.859375)) < 1e-6, 'Loi dao ham tien');
-assert(abs(dy_lui_f - (-0.878125)) < 1e-6 && abs(dy_lui_d - (-0.878125)) < 1e-6, 'Loi dao ham lui');
+dy_tien_oh_f = daoham_tien('func', [], [], f_dh, 0.5, 0.25, 'Oh');
+dy_tien_oh_d = daoham_tien('data', x_dh, y_dh, [], 0.5, [], 'Oh');
+dy_lui_oh_f  = daoham_lui('func', [], [], f_dh, 0.5, 0.25, 'Oh');
+dy_lui_oh_d  = daoham_lui('data', x_dh, y_dh, [], 0.5, [], 'Oh');
+
+fprintf('9. Dao ham tai x0 = 0.5, h = 0.25:\n');
+fprintf('   Tien O(h^2) (func / data):      %.4f / %.4f\n', dy_tien_f, dy_tien_d);
+fprintf('   Lui O(h^2) (func / data):       %.4f / %.4f\n', dy_lui_f, dy_lui_d);
+fprintf('   Trung tam O(h^2) (func / data): %.4f / %.4f\n', dy_tt_f, dy_tt_d);
+fprintf('   Tien O(h) (func / data):        %.4f / %.4f\n', dy_tien_oh_f, dy_tien_oh_d);
+fprintf('   Lui O(h) (func / data):         %.4f / %.4f\n\n', dy_lui_oh_f, dy_lui_oh_d);
+assert(abs(dy_tien_f - (-0.859375)) < 1e-6 && abs(dy_tien_d - (-0.859375)) < 1e-6, 'Loi dao ham tien Oh2');
+assert(abs(dy_lui_f - (-0.878125)) < 1e-6 && abs(dy_lui_d - (-0.878125)) < 1e-6, 'Loi dao ham lui Oh2');
 assert(abs(dy_tt_f - (-0.934375)) < 1e-6 && abs(dy_tt_d - (-0.934375)) < 1e-6, 'Loi dao ham trung tam');
+assert(abs(dy_tien_oh_f - (-1.1546875)) < 1e-6 && abs(dy_tien_oh_d - (-1.1546875)) < 1e-6, 'Loi dao ham tien Oh');
+assert(abs(dy_lui_oh_f - (-0.7140625)) < 1e-6 && abs(dy_lui_oh_d - (-0.7140625)) < 1e-6, 'Loi dao ham lui Oh');
 
 % 10. Tich phan (ca 2 che do func va data)
 f_tp1 = taoHam('1/x');
@@ -88,6 +97,10 @@ x_tp1 = linspace(1, 5, 5);
 y_tp1 = f_tp1(x_tp1);
 I_ht_f = tichphan_hinhthang('func', [], [], f_tp1, 1, 5, 4);
 I_ht_d = tichphan_hinhthang('data', x_tp1, y_tp1, [], [], [], []);
+
+x_uneq = [0, 1, 3, 3.5];
+y_uneq = 2 * x_uneq + 1;
+I_ht_uneq = tichphan_hinhthang('data', x_uneq, y_uneq, [], [], [], []);
 
 f_tp2 = taoHam('1/(1 + x^2)');
 x_tp2 = linspace(1, 5, 5);
@@ -101,12 +114,44 @@ I_s38_f = tichphan_simpson38('func', [], [], f_tp2, 1, 5, 6);
 I_s38_d = tichphan_simpson38('data', x_tp3, y_tp3, [], [], [], []);
 I_exact = atan(5) - pi / 4;
 
-fprintf('10. Tich phan tren [1, 5]:\n');
-fprintf('    Hinh thang 1/x (N=4) func / data:       %.4f / %.4f\n', I_ht_f, I_ht_d);
+fprintf('10. Tich phan:\n');
+fprintf('    Hinh thang 1/x [1,5] (N=4) func / data:  %.4f / %.4f\n', I_ht_f, I_ht_d);
+fprintf('    Hinh thang buoc khong deu (2x+1 [0,3.5]): %.4f\n', I_ht_uneq);
 fprintf('    Simpson 1/3 1/(1+x^2) (N=4) func / data: %.4f / %.4f\n', I_s13_f, I_s13_d);
 fprintf('    Simpson 3/8 1/(1+x^2) (N=6) func / data: %.4f / %.4f (chinh xac = %.4f)\n\n', I_s38_f, I_s38_d, I_exact);
 assert(abs(I_ht_f - 1.6833333) < 1e-5 && abs(I_ht_d - I_ht_f) < 1e-12, 'Loi tich phan hinh thang');
+assert(abs(I_ht_uneq - 15.75) < 1e-12, 'Loi tich phan hinh thang buoc khong deu');
 assert(abs(I_s13_f - 0.5912519) < 1e-5 && abs(I_s13_d - I_s13_f) < 1e-12, 'Loi tich phan Simpson 1/3');
 assert(abs(I_s38_f - I_exact) < 5e-3 && abs(I_s38_d - I_s38_f) < 1e-12, 'Loi tich phan Simpson 3/8');
 
+% 11. Kiem tra taoHam voi ln(x) va cac ca bat loi co ban
+f_ln = taoHam('2*ln(x) + 1');
+val_ln = f_ln([1, exp(1)]);
+assert(max(abs(val_ln - [1, 3])) < 1e-12, 'Loi chuyen ln(x) trong taoHam');
+
+err1 = false;
+try
+    chiadoi(f1, 0, 1, NaN);
+catch
+    err1 = true;
+end
+assert(err1, 'Chua bat loi es = NaN');
+
+err2 = false;
+try
+    tichphan_simpson13('func', [], [], f_tp2, 1, 5, 3);
+catch
+    err2 = true;
+end
+assert(err2, 'Chua bat loi N le o Simpson 1/3');
+
+err3 = false;
+try
+    tichphan_hinhthang('func', [], [], f_tp1, 0, 4, 4);
+catch
+    err3 = true;
+end
+assert(err3, 'Chua bat loi chia 0 trong tich phan');
+
+fprintf('11. Kiem tra ln(x) va bat loi (es=NaN, N le, chia 0): OK\n\n');
 fprintf('Tat ca cac test deu PASS thanh cong.\n');

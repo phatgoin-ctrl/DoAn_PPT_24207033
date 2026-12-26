@@ -9,11 +9,18 @@ function dy = daoham_trungtam(mode, x_data, y_data, fx, x0, h, order)
         error('Bac sai so phai la Oh hoac Oh2');
     end
 
+    if ~isscalar(x0) || ~isfinite(x0) || ~isreal(x0)
+        error('Gia tri x0 khong hop le');
+    end
+
     if strcmp(mode, 'data')
         x_data = x_data(:);
         y_data = y_data(:);
         if length(x_data) ~= length(y_data) || length(x_data) < 3
             error('Du lieu x_data va y_data can it nhat 3 diem');
+        end
+        if any(~isfinite(x_data)) || any(~isfinite(y_data)) || ~isreal(x_data) || ~isreal(y_data)
+            error('Du lieu x_data va y_data phai la so thuc huu han');
         end
 
         dx = diff(x_data);
@@ -37,12 +44,20 @@ function dy = daoham_trungtam(mode, x_data, y_data, fx, x0, h, order)
         if ischar(fx) || isstring(fx)
             fx = taoHam(fx);
         end
-        if isempty(h) || h <= 0
+        if isempty(h) || ~isscalar(h) || ~isfinite(h) || ~isreal(h) || h <= 0
             error('Buoc h phai lon hon 0');
         end
 
-        dy = (fx(x0 + h) - fx(x0 - h)) / (2 * h);
+        vals = [fx(x0 - h), fx(x0 + h)];
+        if any(~isfinite(vals)) || ~isreal(vals)
+            error('Gia tri ham khong xac dinh');
+        end
+        dy = (vals(2) - vals(1)) / (2 * h);
     else
         error('Che do mode phai la data hoac func');
+    end
+
+    if ~isfinite(dy) || ~isreal(dy)
+        error('Ket qua dao ham khong xac dinh');
     end
 end
