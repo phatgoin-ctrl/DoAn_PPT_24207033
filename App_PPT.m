@@ -131,9 +131,9 @@ classdef App_PPT < matlab.apps.AppBase
             if strcmp(pp, 'Chia đôi')
                 cols = {'Lần lặp', 'a', 'b', 'c', 'f(c)', '|b - a|'};
             elseif strcmp(pp, 'Lặp')
-                cols = {'Lần lặp', 'x_k', 'x_{k+1}', '|x_{k+1} - x_k|'};
+                cols = {'Lần lặp', 'x_k', 'x_(k+1)', '|x_(k+1) - x_k|'};
             else
-                cols = {'Lần lặp', 'x_k', 'f(x_k)', 'f''(x_k)', 'x_{k+1}', '|x_{k+1} - x_k|'};
+                cols = {'Lần lặp', 'x_k', 'f(x_k)', 'f''(x_k)', 'x_(k+1)', '|x_(k+1) - x_k|'};
             end
         end
 
@@ -600,7 +600,7 @@ classdef App_PPT < matlab.apps.AppBase
         function onTichPhanMau(app)
             pp = app.DropTichPhanPP.Value;
             if strcmp(pp, 'Simpson 3/8')
-                xm = linspace(1, 5, 7);
+                xm = 1:0.5:4;
                 ym = 1 ./ (1 + xm.^2);
                 app.EdtTichPhanX.Value = strtrim(sprintf('%.6g ', xm));
                 app.EdtTichPhanY.Value = strtrim(sprintf('%.6g ', ym));
@@ -698,9 +698,11 @@ classdef App_PPT < matlab.apps.AppBase
                     if strcmp(pp, 'Hình thang')
                         fill(ax, [xk(1), xk, xk(end)], [0, yk, 0], [0.20 0.55 0.88], ...
                             'FaceAlpha', 0.25, 'EdgeColor', [0.16 0.45 0.78]);
-                        for k = 1:length(xk)
-                            plot(ax, [xk(k), xk(k)], [0, yk(k)], '--', ...
-                                'Color', [0.45 0.50 0.58], 'HandleVisibility', 'off');
+                        if length(xk) <= 50
+                            for k = 1:length(xk)
+                                plot(ax, [xk(k), xk(k)], [0, yk(k)], '--', ...
+                                    'Color', [0.45 0.50 0.58], 'HandleVisibility', 'off');
+                            end
                         end
                         plot(ax, xx, yy, '-', 'Color', [0.10 0.35 0.72], 'LineWidth', 1.6);
                         plot(ax, xk, yk, 'ro--', 'MarkerSize', 5, ...
@@ -709,9 +711,11 @@ classdef App_PPT < matlab.apps.AppBase
                     else
                         fill(ax, [xx(1), xx, xx(end)], [0, yy, 0], [0.20 0.55 0.88], ...
                             'FaceAlpha', 0.25, 'EdgeColor', 'none');
-                        for k = 1:length(xk)
-                            plot(ax, [xk(k), xk(k)], [0, yk(k)], '--', ...
-                                'Color', [0.45 0.50 0.58], 'HandleVisibility', 'off');
+                        if length(xk) <= 50
+                            for k = 1:length(xk)
+                                plot(ax, [xk(k), xk(k)], [0, yk(k)], '--', ...
+                                    'Color', [0.45 0.50 0.58], 'HandleVisibility', 'off');
+                            end
                         end
                         plot(ax, xx, yy, '-', 'Color', [0.10 0.35 0.72], 'LineWidth', 1.6);
                         plot(ax, xk, yk, 'ro', 'MarkerSize', 5, 'MarkerFaceColor', [0.85 0.2 0.2]);
@@ -723,9 +727,11 @@ classdef App_PPT < matlab.apps.AppBase
                     yk = y_data(:).';
                     fill(ax, [xk(1), xk, xk(end)], [0, yk, 0], [0.20 0.55 0.88], ...
                         'FaceAlpha', 0.25, 'EdgeColor', 'none');
-                    for k = 1:length(xk)
-                        plot(ax, [xk(k), xk(k)], [0, yk(k)], '--', ...
-                            'Color', [0.45 0.50 0.58], 'HandleVisibility', 'off');
+                    if length(xk) <= 50
+                        for k = 1:length(xk)
+                            plot(ax, [xk(k), xk(k)], [0, yk(k)], '--', ...
+                                'Color', [0.45 0.50 0.58], 'HandleVisibility', 'off');
+                        end
                     end
                     plot(ax, xk, yk, '-o', 'Color', [0.10 0.35 0.72], 'LineWidth', 1.5, ...
                         'MarkerSize', 6, 'MarkerFaceColor', [0.85 0.2 0.2]);
@@ -791,13 +797,13 @@ classdef App_PPT < matlab.apps.AppBase
 
             % Tab 1: Nghiem
             app.TabNghiem = uitab(app.TabGroup, 'Title', 'Nghiệm', 'BackgroundColor', bgApp);
-            g1 = uigridlayout(app.TabNghiem, [1, 2], 'ColumnWidth', {380, '1x'}, ...
+            g1 = uigridlayout(app.TabNghiem, [1, 2], 'ColumnWidth', {400, '1x'}, ...
                 'Padding', [10 10 10 10], 'ColumnSpacing', 12, 'BackgroundColor', bgApp);
 
             p1Left = uipanel(g1, 'Title', 'Thông số & Kết quả tìm nghiệm', ...
                 'FontWeight', 'bold', 'BackgroundColor', bgCard);
-            f1 = uigridlayout(p1Left, [10, 2], 'ColumnWidth', {150, '1x'}, ...
-                'RowHeight', {30, 30, 22, 30, 30, 30, 38, 30, 30, '1x'}, ...
+            f1 = uigridlayout(p1Left, [10, 2], 'ColumnWidth', {170, '1x'}, ...
+                'RowHeight', {30, 30, 32, 30, 30, 30, 38, 30, 30, '1x'}, ...
                 'RowSpacing', 7, 'Padding', [12 12 12 12], 'BackgroundColor', bgCard);
 
             app.addFormLabel(f1, 1, 'Phương pháp:');
@@ -813,7 +819,7 @@ classdef App_PPT < matlab.apps.AppBase
 
             app.LblNghiemGoiY = uilabel(f1, ...
                 'Text', 'Mẫu Chia đôi: f(x) = x^4 + 2*x^3 - x - 1, [0, 1], es = 0.02', ...
-                'FontSize', 11, 'FontColor', [0.42 0.46 0.52]);
+                'FontSize', 11, 'FontColor', [0.42 0.46 0.52], 'WordWrap', 'on');
             app.LblNghiemGoiY.Layout.Row = 3;
             app.LblNghiemGoiY.Layout.Column = [1, 2];
 
@@ -986,12 +992,12 @@ classdef App_PPT < matlab.apps.AppBase
 
             % Tab 4: Dao ham
             app.TabDaoHam = uitab(app.TabGroup, 'Title', 'Đạo hàm', 'BackgroundColor', bgApp);
-            g4 = uigridlayout(app.TabDaoHam, [1, 2], 'ColumnWidth', {410, '1x'}, ...
+            g4 = uigridlayout(app.TabDaoHam, [1, 2], 'ColumnWidth', {430, '1x'}, ...
                 'Padding', [10 10 10 10], 'ColumnSpacing', 12, 'BackgroundColor', bgApp);
 
             p4Left = uipanel(g4, 'Title', 'Thông số tính đạo hàm số', ...
                 'FontWeight', 'bold', 'BackgroundColor', bgCard);
-            f4 = uigridlayout(p4Left, [11, 2], 'ColumnWidth', {165, '1x'}, ...
+            f4 = uigridlayout(p4Left, [11, 2], 'ColumnWidth', {185, '1x'}, ...
                 'RowHeight', {30, 30, 30, 30, 30, 30, 30, 30, 20, 38, '1x'}, ...
                 'RowSpacing', 7, 'Padding', [12 12 12 12], 'BackgroundColor', bgCard);
 
@@ -1093,12 +1099,13 @@ classdef App_PPT < matlab.apps.AppBase
             app.DropTichPhanMode.Layout.Column = 2;
 
             app.addFormLabel(f5, 2, 'Dữ liệu x:');
-            app.EdtTichPhanX = uieditfield(f5, 'text', 'Value', '1 2 3 4 5', 'Enable', 'off');
+            app.EdtTichPhanX = uieditfield(f5, 'text', 'Value', '1 1.5 2 2.5 3 3.5 4', 'Enable', 'off');
             app.EdtTichPhanX.Layout.Row = 2;
             app.EdtTichPhanX.Layout.Column = 2;
 
             app.addFormLabel(f5, 3, 'Dữ liệu y:');
-            app.EdtTichPhanY = uieditfield(f5, 'text', 'Value', '1 0.5 0.333333 0.25 0.2', 'Enable', 'off');
+            app.EdtTichPhanY = uieditfield(f5, 'text', ...
+                'Value', '0.5 0.307692 0.2 0.137931 0.1 0.0754717 0.0588235', 'Enable', 'off');
             app.EdtTichPhanY.Layout.Row = 3;
             app.EdtTichPhanY.Layout.Column = 2;
 
@@ -1170,7 +1177,7 @@ classdef App_PPT < matlab.apps.AppBase
             };
             app.TblThongTin = uitable(gtTopGrid, 'Data', infoData, ...
                 'ColumnName', {'Hạng mục', 'Nội dung chi tiết'}, ...
-                'ColumnWidth', {200, 'auto'}, 'RowName', {});
+                'ColumnWidth', {200, '1x'}, 'RowName', {});
 
             p6Bot = uipanel(g6, 'Title', 'Tóm tắt 5 nhóm bài toán đã xây dựng', ...
                 'FontWeight', 'bold', 'BackgroundColor', bgCard);
@@ -1185,7 +1192,7 @@ classdef App_PPT < matlab.apps.AppBase
             };
             app.TblNhomBaiToan = uitable(gtBotGrid, 'Data', nhomData, ...
                 'ColumnName', {'STT', 'Nhóm bài toán', 'Các phương pháp cài đặt', 'Chức năng trên giao diện'}, ...
-                'ColumnWidth', {50, 180, 310, 'auto'}, 'RowName', {});
+                'ColumnWidth', {50, 180, 300, '1x'}, 'RowName', {});
 
             app.UIFigure.Visible = 'on';
         end
