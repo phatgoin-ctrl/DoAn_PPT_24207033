@@ -87,6 +87,10 @@ classdef App_PPT < matlab.apps.AppBase
         TblNhomBaiToan      matlab.ui.control.Table
     end
 
+    properties (Access = private)
+        OwnsFigure = true
+    end
+
     methods (Access = private)
 
         function v = parseVector(~, str)
@@ -444,13 +448,19 @@ classdef App_PPT < matlab.apps.AppBase
                 xx = linspace(xStart, xHigh + pad, 300);
                 yy = evalCurve(xx);
 
+                if yy(end) >= yy(1)
+                    legLoc = 'northwest';
+                else
+                    legLoc = 'northeast';
+                end
+
                 plot(ax, xx, yy, '-', 'Color', [0.12 0.42 0.78], 'LineWidth', 1.6);
                 plot(ax, x, y, 'bo', 'MarkerSize', 6, 'MarkerFaceColor', [0.16 0.45 0.78]);
                 if hasXVal
                     plot(ax, x_val, y_pred, 'rs', 'MarkerSize', 8, 'MarkerFaceColor', [0.85 0.2 0.2]);
-                    legend(ax, {'Đường hồi quy', 'Dữ liệu thực', 'Điểm dự đoán'}, 'Location', 'best');
+                    legend(ax, {'Đường hồi quy', 'Dữ liệu thực', 'Điểm dự đoán'}, 'Location', legLoc);
                 else
-                    legend(ax, {'Đường hồi quy', 'Dữ liệu thực'}, 'Location', 'best');
+                    legend(ax, {'Đường hồi quy', 'Dữ liệu thực'}, 'Location', legLoc);
                 end
                 xlabel(ax, 'x');
                 ylabel(ax, 'y');
@@ -780,7 +790,14 @@ classdef App_PPT < matlab.apps.AppBase
             bgCard = [1 1 1];
             bgReadOnly = [0.94 0.97 1.00];
 
-            app.UIFigure = uifigure('Visible', 'off');
+            if app.OwnsFigure
+                app.UIFigure = uifigure('Visible', 'off');
+            else
+                oldChildren = allchild(app.UIFigure);
+                if ~isempty(oldChildren)
+                    delete(oldChildren);
+                end
+            end
             app.UIFigure.Position = [80 50 1120 680];
             app.UIFigure.Name = 'Ứng dụng Giải bài toán Phương pháp tính';
             app.UIFigure.Color = bgApp;
@@ -1194,16 +1211,25 @@ classdef App_PPT < matlab.apps.AppBase
                 'ColumnName', {'STT', 'Nhóm bài toán', 'Các phương pháp cài đặt', 'Chức năng trên giao diện'}, ...
                 'ColumnWidth', {50, 180, 300, '1x'}, 'RowName', {});
 
-            app.UIFigure.Visible = 'on';
+            if app.OwnsFigure
+                app.UIFigure.Visible = 'on';
+            end
         end
     end
 
     methods (Access = public)
 
-        function app = App_PPT
+        function app = App_PPT(targetFig)
             addpath(fullfile(fileparts(mfilename('fullpath')), 'functions'));
-            createComponents(app);
-            registerApp(app, app.UIFigure);
+            if nargin >= 1 && ~isempty(targetFig)
+                app.OwnsFigure = false;
+                app.UIFigure = targetFig;
+                createComponents(app);
+            else
+                app.OwnsFigure = true;
+                createComponents(app);
+                registerApp(app, app.UIFigure);
+            end
 
             if nargout == 0
                 clear app
@@ -1211,7 +1237,7 @@ classdef App_PPT < matlab.apps.AppBase
         end
 
         function delete(app)
-            if isvalid(app.UIFigure)
+            if app.OwnsFigure && isvalid(app.UIFigure)
                 delete(app.UIFigure);
             end
         end
