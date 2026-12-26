@@ -129,11 +129,11 @@ classdef App_PPT < matlab.apps.AppBase
 
         function cols = getNghiemColumns(~, pp)
             if strcmp(pp, 'Chia đôi')
-                cols = {'Lần lặp', 'a', 'b', 'c', 'f(c)', '|b - a|'};
+                cols = {'Lần lặp', 'a', 'b', 'c', 'f(c)', 'abs(b - a)'};
             elseif strcmp(pp, 'Lặp')
-                cols = {'Lần lặp', 'x_k', 'x_(k+1)', '|x_(k+1) - x_k|'};
+                cols = {'Lần lặp', 'x_k', 'x_(k+1)', 'abs(x_(k+1) - x_k)'};
             else
-                cols = {'Lần lặp', 'x_k', 'f(x_k)', 'f''(x_k)', 'x_(k+1)', '|x_(k+1) - x_k|'};
+                cols = {'Lần lặp', 'x_k', 'f(x_k)', 'f''(x_k)', 'x_(k+1)', 'abs(x_(k+1) - x_k)'};
             end
         end
 
